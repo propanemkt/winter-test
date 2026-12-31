@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#1f56c4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Winter Test">
-<meta name="claude:search" content="A plain-language stress test for a propane retailer. The user types about 13 numbers about their company and picks a hard winter. The page answers three questions: does it hurt my profit, can I pay my suppliers, can I keep customers full. It then lists what to fix first. A calculator with a gauge score from 0 to 100.">
+<meta name="claude:search" content="A plain-language stress test for a propane retailer. The user types about 13 numbers about their company and picks a winter: brutally cold, frozen roads, or too warm. The page shows the effect on profit, credit, deliveries and expenses, compares the winters side by side and lists what to fix first. A calculator with a gauge score from 0 to 100.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -46,20 +46,21 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 <header>
   <p class="brand">Synergy Commodity</p>
   <h1>Winter Survival Test</h1>
-  <p>What would one brutal winter do to your propane company? Put in your numbers and see if your profit, your credit line and your tanks hold up.</p>
+  <p>What would one bad winter do to your propane company? It can be too cold or too warm. Put in your numbers and see if you hold up.</p>
 </header>
 
 <section class="panel shock">
-  <h2>Pick a hard winter</h2>
-  <div class="tabs" role="group" aria-label="Pick a hard winter">
+  <h2>Pick a winter</h2>
+  <div class="tabs" role="group" aria-label="Pick a winter">
     <button type="button" class="tab" data-s="y2014" aria-pressed="true">A winter like 2014</button>
     <button type="button" class="tab" data-s="freeze" aria-pressed="false">Frozen roads and terminals</button>
-    <button type="button" class="tab" data-s="custom" aria-pressed="false">Make my own</button>
+    <button type="button" class="tab" data-s="warm" aria-pressed="false">A warm winter</button>
+    <button type="button" class="tab" data-s="custom" aria-pressed="false">Make my own cold one</button>
   </div>
   <p id="scenNote"></p>
   <ul class="facts" id="facts"></ul>
   <details id="assumeBox"><summary>Change this winter, or see where it comes from</summary>
-    <div class="assume">
+    <div id="coldSet"><div class="assume">
       <div class="field"><label for="d">Wholesale price goes up by</label><div class="inp"><span>$</span><input id="d" type="number" inputmode="decimal" step="0.05" min="0"><span>/gal</span></div></div>
       <div class="field"><label for="sp">Extra you pay for last-minute loads</label><div class="inp"><span>$</span><input id="sp" type="number" inputmode="decimal" step="0.05" min="0"><span>/gal</span></div></div>
       <div class="field"><label for="days">How long it lasts</label><div class="inp"><input id="days" type="number" inputmode="numeric" min="1" max="90"><span>days</span></div></div>
@@ -67,7 +68,16 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
       <div class="field"><label for="alloc">Share of your contract gallons that show up</label><div class="inp"><input id="alloc" type="number" inputmode="numeric" min="0" max="100"><span>%</span></div></div>
       <div class="field"><label for="spot">Share of demand you could buy last minute</label><div class="inp"><input id="spot" type="number" inputmode="numeric" min="0" max="100"><span>%</span></div></div>
     </div>
-    <p class="small src">What happened in 2014: Midwest inventories fell 12.8 million barrels from mid-October 2013, against a five-year average drop of 7.3 million. By January 21, Conway cost 95¢ a gallon more than Mont Belvieu. Around January 22, Conway terminal prices ran $2.16 to $2.62 a gallon. On January 29, Midwest homes paid an average of $4.20 a gallon, up $2.43 from a year earlier. Sources: <a href="https://www.eia.gov/TODAYINENERGY/detail.php?id=14711">EIA, Today in Energy</a>; <a href="https://www.startribune.com/arctic-cold-pushes-midwest-propane-prices-to-record/241393421/">Star Tribune, Jan 22 2014</a>; <a href="https://webarchive.library.unt.edu/web/20141206002833/http://www.eia.gov/radio/transcript/propane_prices_01292014.pdf">EIA, Jan 29 2014</a>. The settings for the 2014 winter are built from those reports. The frozen roads winter is a made-up example.</p>
+    <p class="small src">What happened in 2014: Midwest inventories fell 12.8 million barrels from mid-October 2013, against a five-year average drop of 7.3 million. By January 21, Conway cost 95¢ a gallon more than Mont Belvieu. Around January 22, Conway terminal prices ran $2.16 to $2.62 a gallon. On January 29, Midwest homes paid an average of $4.20 a gallon, up $2.43 from a year earlier. Sources: <a href="https://www.eia.gov/TODAYINENERGY/detail.php?id=14711">EIA, Today in Energy</a>; <a href="https://www.startribune.com/arctic-cold-pushes-midwest-propane-prices-to-record/241393421/">Star Tribune, Jan 22 2014</a>; <a href="https://webarchive.library.unt.edu/web/20141206002833/http://www.eia.gov/radio/transcript/propane_prices_01292014.pdf">EIA, Jan 29 2014</a>. The settings for the 2014 winter are built from those reports. The frozen roads winter is a made-up example.</p></div>
+    <div id="warmSet" hidden><div class="assume">
+      <div class="field"><label for="wd">Winter demand, compared with normal<small>70% means you sell 70 gallons for every 100 in a normal winter</small></label><div class="inp"><input id="wd" type="number" inputmode="numeric" min="0" max="100" value="70"><span>%</span></div></div>
+      <div class="field"><label for="wx">Share of your expenses that drops when gallons drop<small>0% means expenses don't change at all</small></label><div class="inp"><input id="wx" type="number" inputmode="numeric" min="0" max="100" value="10"><span>%</span></div></div>
+      <div class="field"><label for="wp">Wholesale price drops by</label><div class="inp"><span>$</span><input id="wp" type="number" inputmode="decimal" step="0.05" min="0" value="0.20"><span>/gal</span></div></div>
+      <div class="field"><label for="wk">Share of that price drop you keep<small>On customers without a price plan</small></label><div class="inp"><input id="wk" type="number" inputmode="numeric" min="0" max="100" value="25"><span>%</span></div></div>
+      <div class="field"><label for="wc">Of your fixed and capped gallons, how many are capped?<small>Capped customers get the lower price when it falls</small></label><div class="inp"><input id="wc" type="number" inputmode="numeric" min="0" max="100" value="30"><span>%</span></div></div>
+      <div class="field"><label for="wm">Charge for contract gallons you don't take<small>After a 10% allowance. Check your contract.</small></label><div class="inp"><span>$</span><input id="wm" type="number" inputmode="decimal" step="0.01" min="0" value="0.05"><span>/gal</span></div></div>
+    </div>
+    <p class="small src">Where this comes from: 70% of normal demand is a severe test. For comparison, the winter of 2023 to 2024 was 9% warmer nationally than the 10-year average (<a href="https://www.eia.gov/TODAYinenergy/detail.php?id=61784">EIA</a>). The price drop is close to a real one: Mont Belvieu averaged $1.47 a gallon in October 2011 and $1.26 in March 2012 (<a href="https://fred.stlouisfed.org/data/MPROPANEMBTX">EIA data, FRED</a>). The other settings are assumptions, so change them to fit your company.</p></div>
   </details>
 </section>
 
@@ -84,6 +94,8 @@ legend{font:600 21px var(--display);padding:0;margin-bottom:10px;color:var(--acc
 .q{display:grid;gap:8px;align-content:start;justify-items:start}.q b{font:700 30px/1.05 var(--display);color:var(--c)}.q p{font-size:15px}
 .fixes{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:18px}.fixes li{display:grid;gap:4px;max-width:72ch}
 .fixes li+li{border-top:1px solid var(--line);padding-top:16px}
+.unused{opacity:.55}.unused label::after{content:"Not used for a warm winter";display:block;font-size:13px;font-weight:600}
+.sides{display:grid;gap:4px;margin-top:10px}.side{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:48px;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.side:hover,.side[aria-pressed="true"]{background:var(--bg);border-color:var(--line)}.side b{color:var(--c);font-variant-numeric:tabular-nums}
 .jump{display:none}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}
 .jump{display:flex;position:sticky;bottom:0;z-index:2;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:10px 10px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));margin:0 -2px}
@@ -141,7 +153,8 @@ legend{font:600 21px var(--display);padding:0;margin-bottom:10px;color:var(--acc
 .fine{font-size:13px;color:var(--muted);max-width:95ch}
 @media (max-width:560px){.scorebox{grid-template-columns:minmax(0,1fr);justify-items:center}.comps{width:100%}}
 </style>
-  <section class="panel"><h2>Your winter strength score</h2>
+  <section class="panel"><h2>Your winters side by side</h2><p class="small" style="margin-top:4px">Change in a normal year's profit. Tap one to see it.</p><div class="sides" id="sides"></div><p id="sideTxt" style="margin-top:10px"></p></section>
+  <section class="panel" id="scoreBox"><h2>Your cold winter score</h2>
     <div class="scorebox"><div class="gauge">
       <svg viewBox="0 0 260 160" role="img" aria-label="Score dial, 0 to 100"><g id="dial"></g><g id="needle"><line x1="130" y1="140" x2="130" y2="52" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g><circle cx="130" cy="140" r="8" fill="var(--ink)"/></svg>
       <b id="score"></b><span class="small">out of 100</span></div>
@@ -149,7 +162,8 @@ legend{font:600 21px var(--display);padding:0;margin-bottom:10px;color:var(--acc
     <div class="comps" id="comps"></div>
   </section>
   <section class="panel"><details id="mathBox"><summary>Show me the math</summary><div class="tally" id="tally"></div>
-    <p class="small" style="margin-top:12px">How it works: the cold hits in your busy season, when a normal day runs about 30% above your November to March average. You use the gas in your tanks first, then contract gallons, then last-minute loads. Gas in your tanks costs what you paid for it. Everything you buy during the cold costs more.</p></details></section>
+    <p class="small" style="margin-top:12px" id="howWarm" hidden>How it works: you sell fewer gallons from November through March, and sales the rest of the year stay normal. Most expenses keep coming. Gas you locked in or stored at the higher price loses value when the market falls. Loan payments are not included.</p>
+    <p class="small" style="margin-top:12px" id="howCold">How it works: the cold hits in your busy season, when a normal day runs about 30% above your November to March average. You use the gas in your tanks first, then contract gallons, then last-minute loads. Gas in your tanks costs what you paid for it. Everything you buy during the cold costs more.</p></details></section>
   <section class="panel contact"><div><h2>Want to see it with your real contracts?</h2><p>This is a quick check. Synergy will run your actual contracts, inventory and customers through the same winter and go over the fixes with you.</p><p><strong>Jeff Thompson</strong> · jeff@synergycommodity.com · 785-217-7492</p></div>
     <div style="flex:0 0 auto"><button type="button" class="btn" id="copyBtn">Copy my results</button><p class="small" id="toast" role="status"></p></div>
     <textarea id="copybox" readonly hidden aria-label="Your results, ready to copy"></textarea></section>
@@ -163,19 +177,21 @@ legend{font:600 21px var(--display);padding:0;margin-bottom:10px;color:var(--acc
 const SCEN={
  y2014:{name:"A winter like 2014",d:1.20,sp:0.30,days:21,surge:35,alloc:85,spot:20,note:"Bitter cold drained Midwest supply after a wet harvest. Prices shot up, suppliers limited how much you could lift, and trucks waited hours at terminals."},
  freeze:{name:"A winter of frozen roads and terminals",d:0.45,sp:0.25,days:10,surge:50,alloc:60,spot:10,note:"Prices rise less here. The trouble is getting gas at all, because plants freeze up and roads and terminals close."},
+ warm:{name:"A warm winter",note:"It never gets cold. You sell far fewer gallons, but the trucks, drivers, insurance and office cost about the same."},
  custom:{name:"The winter you built",d:0.75,sp:0.20,days:14,surge:30,alloc:80,spot:15,note:"Set your own price jump, length and shortages below."}};
-const $=id=>document.getElementById(id),num=id=>{const v=parseFloat($(id).value.replace(/[$,\s]/g,""));return isFinite(v)?v:0},clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const $=id=>document.getElementById(id),numRaw=id=>{const v=parseFloat($(id).value.replace(/[$,\s]/g,""));return isFinite(v)?v:0},num=numRaw,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const usd=x=>(x<0?"−":"")+"$"+Math.round(Math.abs(x)).toLocaleString("en-US"),gal=x=>Math.round(x).toLocaleString("en-US");
 const about=x=>{const a=Math.abs(x);return "$"+(a>=10000?Math.round(a/1000)*1000:Math.round(a/100)*100).toLocaleString("en-US")};
 const money=x=>"$"+x.toFixed(2),cents=x=>x>=1?money(x):Math.round(x*100)+"¢";
 const shockIds=["d","sp","days","surge","alloc","spot"],own=["G","w","fp","fc","pt","m","opx","S","f","c","L","k","r"],touched=new Set();let cur="y2014";
-const TRUCK=2500;
+const TRUCK=2500,warmDef={wd:"70",wx:"10",wp:"0.20",wk:"25",wc:"30",wm:"0.05"};
 
 function press(){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===cur));$("scenNote").textContent=SCEN[cur].note}
-function loadScen(k){cur=k;shockIds.forEach(i=>$(i).value=SCEN[k][i]);press();if(k==="custom")$("assumeBox").open=true;calc()}
+function loadScen(k){cur=k;if(k!=="warm")shockIds.forEach(i=>$(i).value=SCEN[k][i]);press();if(k==="custom")$("assumeBox").open=true;calc()}
 
-// Same math as version 1
-function model(){
+// Cold math is the same as version 1. Pass a scenario to test it without changing the page.
+function model(o){
+ const num=id=>o&&id in o?o[id]:numRaw(id);
  const G=num("G"),w=num("w")/100,fp=num("fp")/100,fc=num("fc")/100,pt=num("pt")/100,m=num("m"),opx=num("opx"),S=num("S"),f=num("f")/100,c=num("c")/100,L=num("L"),k=+$("k").value,r=num("r")/100;
  const d=num("d"),sp=num("sp"),days=Math.max(1,num("days")),surge=num("surge")/100,alloc=num("alloc")/100,spotA=num("spot")/100;
  const dailyPeak=G*w/151*1.3,Dbase=dailyPeak*days,D=Dbase*(1+surge),inv=S*f,contract=Dbase*c*alloc,spotAvail=D*spotA;
@@ -189,6 +205,18 @@ function model(){
  const score=Math.round(100*(sc.price*.30+sc.supply*.25+sc.cash*.20+sc.storage*.15+sc.people*.10));
  return {G,m,opx,fp,fc,pt,r,d,sp,days,surge,alloc,spotA,D,sold,shortfall,spare,conquestGal,replCost,spotPrem,hedge,passOn,lostNow,lostNext,conquest,net,OI,cashNeed,headroom,L,sc,score,k,exposure,storageDays:dailyPeak>0?inv/dailyPeak:0};
 }
+// Warm winter: same math as the warm winter spreadsheet
+function warmAt(dem){
+ const G=num("G"),W=G*num("w")/100,fp=num("fp")/100,fc=num("fc")/100,m=num("m"),opx=num("opx"),inv=num("S")*num("f")/100,c=num("c")/100,s0=clamp(num("wd")/100);
+ const d=num("wp")*(s0<1?(1-dem)/(1-s0):0),Wx=W*dem,lost=W-Wx,F=Wx*fp,H=W*fp*fc,over=Math.max(0,H-F),vg=Wx-F;
+ const short=Math.max(0,W*c*0.9-Math.max(0,Wx-inv));
+ const R={margin:-lost*m,over:-over*d,open:Math.max(0,F-H)*d,cap:-F*num("wc")/100*d,keep:vg*d*num("wk")/100,tank:-Math.min(inv,vg)*d,miss:-short*num("wm"),save:lost*opx*clamp(num("wx")/100)};
+ const net=Object.values(R).reduce((a,b)=>a+b,0),OI=G*(m-opx),exp0=G*opx,exp1=exp0-R.save;
+ return{...R,net,OI,G,W,lost,d,H,F,overGal:over,short,exp0,exp1,sold:G-lost,dem,gm:net-R.save};
+}
+function warmModel(){const x=warmAt(clamp(num("wd")/100));x.even=null;if(x.OI>0)for(let p=99;p>=0;p--){const y=warmAt(p/100);if(y.OI+y.net<0){x.even=p+1;break}}return x}
+function warmVerdict(x){const pct=x.OI>0?-x.net/x.OI:(x.net<0?9:0);
+ return x.net>=0?{cls:"good",txt:"You get through it",pct}:pct>1?{cls:"bad",txt:"It wipes out your year",pct}:pct>0.5?{cls:"bad",txt:"It hurts you badly",pct}:pct>0.1?{cls:"warn",txt:"You survive, but bruised",pct}:{cls:"good",txt:"You get through it",pct}}
 function verdict(x){const pct=x.OI>0?-x.net/x.OI:(x.net<0?9:0);
  if(x.net>=0&&x.shortfall<1&&x.headroom>=0)return{cls:"good",txt:"You come out stronger",pct};
  if(x.headroom<0||pct>1)return{cls:"bad",txt:pct>1?"It wipes out your year":"You run out of credit",pct};
@@ -199,26 +227,61 @@ function verdict(x){const pct=x.OI>0?-x.net/x.OI:(x.net<0?9:0);
 {const g=$("dial"),R=100,p=a=>[130+R*Math.cos(Math.PI*(1-a)),140-R*Math.sin(Math.PI*(1-a))],arc=(a,b,c)=>{const[x,y]=p(a),[u,v]=p(b);return`<path d="M${x} ${y} A${R} ${R} 0 0 1 ${u} ${v}" stroke="${c}" stroke-width="18" fill="none"/>`};
  g.innerHTML=arc(0,.4,"var(--bad)")+arc(.4,.7,"var(--warn)")+arc(.7,1,"var(--good)")}
 
+const facts=l=>$("facts").innerHTML=l.map(t=>`<li>${t}</li>`).join("");
+const tallyRow=n=>`<span class="${n<0?"neg":"pos"}">${n>0?"+":""}${usd(n)}</span>`;
+const W={good:"Holding up",warn:"Too close",bad:"Trouble"};
+function showAnswer(v,name,net,sub){const lose=net<0,even=Math.abs(net)<50;
+ $("answer").className="panel answer "+v.cls;$("pill").textContent=v.txt;$("head").textContent=even?`${name} would leave your profit about even`:`${name} would ${lose?"cost":"make"} you about ${about(net)}`;$("sub").textContent=sub;
+ $("jumpTxt").textContent=even?"About even":(lose?"Costs you about ":"Makes you about ")+about(net)}
+function normal(OI,net,pct){return OI<=0?"Your margin doesn't cover your expenses even in a normal year, so there is no profit to absorb this.":net<0?(pct>1?`You normally make ${usd(OI)} in a whole year, before interest and taxes. This is more than that.`:`You normally make ${usd(OI)} a year, before interest and taxes. This takes ${Math.round(pct*100)}¢ of every dollar of it.`):`You normally make ${usd(OI)} a year, before interest and taxes. This adds to it.`}
+function profitQ(OI,net,pct){return["Does it hurt my profit?",pct>0.5?"bad":pct>0.1?"warn":"good",Math.abs(net)<50?"About even":net<0?`Down ${about(net)}`:`Up ${about(net)}`,OI<=0?"You have no operating profit in a normal year to absorb it.":net<0?(pct>1?`That is ${pct.toFixed(1)} times what you make in a normal year.`:`That leaves about ${about(OI+net)} of a normal year's profit.`):"You make money while others are losing it."]}
+function showQs(Q){$("qs").innerHTML=Q.map(([q,c,b,t])=>`<section class="panel q ${c}"><h3>${q}</h3><span class="pill">${c==="warn"&&q.includes("profit")?"Takes a hit":W[c]}</span><b>${b}</b><p>${t}</p></section>`).join("")}
+function showFixes(l,none){$("fixes").innerHTML=l.length?l.map(f=>`<li><h3>${f[0]}</h3><p>${f[1]}</p><p><strong>What to do:</strong> ${f[2]}</p></li>`).join(""):none}
+function showTally(rows,net){$("tally").innerHTML=rows.filter(r=>Math.abs(r[2])>=0.5).map(r=>`<div><span>${r[0]}<small>${r[1]}</small></span>${tallyRow(r[2])}</div>`).join("")+`<div class="net"><span>Total</span>${tallyRow(net)}</div>`}
+function copyText(Q,extra,fixes,left){$("copybox").value=["Winter Survival Test",$("head").textContent+".",$("sub").textContent,"",...Q.map(q=>`${q[0]} ${q[2]}. ${q[3]}`),"",extra,"","What to fix first:",...(fixes.length?fixes.map((f,i)=>`${i+1}. ${f[0]}. ${f[2]}`):["Nothing broke in this winter."]),"",(left?`Note: ${left} of ${own.length} inputs were still example numbers.\n`:"")+"This is a simplified, hypothetical test for discussion. It is not a forecast or financial advice.","Synergy Commodity, Jeff Thompson, jeff@synergycommodity.com, 785-217-7492"].join("\n")}
+
 function calc(){
- const x=model(),v=verdict(x),lose=x.net<0,name=SCEN[cur].name,of100=x.D>0?Math.min(100,Math.floor(x.sold/x.D*100+1e-9)):100;
+ const warm=cur==="warm",left=own.length-touched.size;
  $("ptHelp").textContent=`${num("pt")}% means a $1.00 jump raises their price ${cents(num("pt")/100)}`;
- $("facts").innerHTML=[`Wholesale propane jumps <b>${money(x.d)} a gallon</b>`,`It lasts <b>${x.days} days</b>`,`Customers need <b>${Math.round(x.surge*100)}% more</b> gas than on a normal busy day`,`Your supplier delivers <b>${Math.round(x.alloc*100)} of every 100</b> contract gallons`,`Last-minute loads cost <b>${cents(x.sp)} a gallon more</b> on top of that`,`You can find enough of them for <b>${Math.round(x.spotA*100)}%</b> of what customers need`].map(t=>`<li>${t}</li>`).join("");
- const left=own.length-touched.size;
  $("ex").className="ex"+(left?"":" done");$("ex").textContent=left===own.length?"These are example numbers for a 2.5 million gallon retailer. Type over them with yours.":left?`${left} of ${own.length} are still example numbers.`:"All 13 numbers are yours.";
+ $("coldSet").hidden=$("howCold").hidden=$("scoreBox").hidden=warm;$("warmSet").hidden=$("howWarm").hidden=!warm;
+ ["pt","L","k","r"].forEach(i=>$(i).closest(".field").classList.toggle("unused",warm));
+ const w=warmModel();warm?warmPage(w,left):coldPage(left);
+ const list=[["y2014","A winter like 2014",0],["freeze","Frozen roads and terminals",0],["warm","A warm winter",1]].map(([k,l,h])=>{const x=h?w:model(SCEN[k]),v=h?warmVerdict(x):verdict(x);return[k,l,x.net,v.cls]});
+ $("sides").innerHTML=list.map(([k,l,n,c])=>`<button type="button" class="side ${c}" data-k="${k}" aria-pressed="${k===cur}"><span>${l}</span><b>${Math.abs(n)<50?"About even":(n<0?"Down ":"Up ")+about(n)}</b></button>`).join("");
+ const worst=[...list].sort((a,b)=>a[2]-b[2])[0];
+ $("sideTxt").textContent=worst[2]>=-50?"None of these winters costs you money.":`${worst[1]} hurts you most. Check both cold and warm before you lock in gas: cover that saves you in a cold winter can cost you in a warm one.`;
+}
 
- $("answer").className="panel answer "+v.cls;$("pill").textContent=v.txt;
- $("head").textContent=Math.abs(x.net)<50?`${name} would leave your profit about even`:`${name} would ${lose?"cost":"make"} you about ${about(x.net)}`;
- const next=x.lostNext<-50?` It includes ${about(x.lostNext)} you'd lose next year, when customers who ran out leave you.`:"";
- $("sub").textContent=x.OI<=0?"Your margin doesn't cover your expenses even in a normal year, so there is no profit to absorb this."
-  :lose?(v.pct>1?`You normally make ${usd(x.OI)} in a whole year, before interest and taxes. This is more than that.`:`You normally make ${usd(x.OI)} a year, before interest and taxes. This takes ${Math.round(v.pct*100)}¢ of every dollar of it.`)+next
-  :`You normally make ${usd(x.OI)} a year, before interest and taxes. This adds to it.`;
+function warmPage(x,left){
+ const v=warmVerdict(x),pctG=x.G>0?Math.round(x.lost/x.G*100):0,pctE=x.exp0>0?Math.round(x.exp1/x.exp0*100):100,e0=x.G>0?x.exp0/x.G:0,e1=x.sold>0?x.exp1/x.sold:0,c=n=>n>=1?money(n):Math.round(n*100)+"¢";
+ facts([`Winter demand is <b>${Math.round(x.dem*100)}% of normal</b>`,`You sell <b>${gal(x.lost)} fewer gallons</b>, or ${pctG}% less for the year`,`Your operating expenses stay at <b>${pctE}% of normal</b>`,`Wholesale propane drops <b>${c(x.d)} a gallon</b>`]);
+ showAnswer(v,SCEN.warm.name,x.net,normal(x.OI,x.net,v.pct)+(x.lost>1?` You sell ${pctG}% fewer gallons, but you still pay ${pctE}% of your normal expenses.`:""));
+ const share=x.gm<0?x.save/-x.gm:1,after=x.OI+x.net,room=x.even===null?100:Math.round(x.dem*100)-x.even;
+ const Q=[profitQ(x.OI,x.net,v.pct),
+ ["Do my expenses drop too?",x.lost<1||share>=0.5?"good":share>=0.25?"warn":"bad",x.lost<1?"No change":x.save<50?"No":`Only ${about(x.save)}`,x.lost<1?"You sell the same gallons as a normal year.":`Your margin drops ${about(x.gm)}. Each gallon now has to carry ${c(e1)} of expense, up from ${c(e0)}.`],
+ ["How warm before I lose money?",x.OI<=0||after<0?"bad":room<15?"warn":"good",x.OI<=0?"Already there":x.even===null?"You stay above zero":`Below ${x.even}% of normal`,x.OI<=0?"You lose money in a normal year.":x.even===null?"Even with no winter sales, you'd cover your operating expenses.":after<0?`This winter is at ${Math.round(x.dem*100)}%, so you'd lose money on operations. Loan payments come on top.`:`At that point your margin no longer covers your operating expenses. Loan payments come on top, so trouble starts sooner if you have debt.`]];
+ showQs(Q);
+ const more=[[-x.over,["You locked in more gas than customers will use",`${gal(x.overGal)} covered gallons have nobody to use them. With prices down ${c(x.d)}, that costs you ${about(x.over)}.`,"Cover fixed-price gallons in steps as customers sign up, not all at once. For part of it, ask about call options, which cost money up front but let you walk away if prices fall."]],
+ [-x.tank,["The gas in your tanks cost more than it's worth now",`Refilling after prices fall would have saved you ${about(x.tank)}.`,"Don't bet the whole tank on one day's price. Fill in a few steps, but keep enough on hand for a cold snap."]],
+ [-x.miss,["You promised to take more gas than you need",`You'd come up ${gal(x.short)} gallons short of your contract, even with a 10% allowance. That could cost ${about(x.miss)}.`,"Ask your supplier for a wider allowance or a cap on the charge before you sign."]]].filter(f=>f[0]>=50).sort((a,b)=>b[0]-a[0]);
+ const fixes=x.lost<1?[]:[["Your expenses don't shrink when your sales do",`Your margin drops ${about(x.gm)}, and you save ${x.save<50?"nothing":"only "+about(x.save)} on expenses.`,"Find costs you can turn down. Use seasonal drivers, rent a truck for the peak, and hold big purchases until you see how January goes."],
+ ["Too much of your income rides on the weather",`You lose ${gal(x.lost)} gallons, and the margin goes with them.`,"Build income that comes in warm or cold, such as tank rent, service plans or a minimum-use fee. You can also price a weather hedge that pays you when winter is warm."],...more.slice(0,1).map(f=>f[1])];
+ showFixes(fixes,`<li><h3>Nothing broke in this winter</h3><p>Set winter demand lower to find your weak spot.</p></li>`);
+ showTally([["Margin on gallons you don't sell","Fewer gallons, at your normal margin",x.margin],["Expenses you save","The share that drops when gallons drop",x.save],["Fixed-price gallons you didn't cover","You buy them cheaper than you planned",x.open],["Covered gallons nobody needs","You bought them at the higher price",x.over],["Lower price for capped customers","They get the market price when it falls",x.cap],["Part of the price drop you keep","On customers without a price plan",x.keep],["Gas in your tanks","You bought it at the higher price",x.tank],["Contract gallons you don't take","The supplier's charge, after a 10% allowance",x.miss]],x.net);
+ copyText(Q,`Tested at ${Math.round(x.dem*100)}% of normal winter demand, with ${pctE}% of normal expenses.`,fixes,left);
+}
 
- const pc=v.pct>0.5?"bad":v.pct>0.1?"warn":"good",cc=x.headroom<0?"bad":x.headroom<x.L*0.15?"warn":"good",sh=x.D>0?x.shortfall/x.D:0,gc=x.shortfall<1?"good":sh>0.05?"bad":"warn";
- const Q=[["Does it hurt my profit?",pc,Math.abs(x.net)<50?"About even":lose?`Down ${about(x.net)}`:`Up ${about(x.net)}`,x.OI<=0?"You have no operating profit in a normal year to absorb it.":lose?(v.pct>1?`That is ${v.pct.toFixed(1)} times what you make in a normal year.`:`That leaves about ${about(x.OI+x.net)} of a normal year's profit.`):"You make money while others are losing it."],
+function coldPage(left){
+ const x=model(),v=verdict(x),lose=x.net<0,name=SCEN[cur].name,of100=x.D>0?Math.min(100,Math.floor(x.sold/x.D*100+1e-9)):100;
+ $("facts").innerHTML=[`Wholesale propane jumps <b>${money(x.d)} a gallon</b>`,`It lasts <b>${x.days} days</b>`,`Customers need <b>${Math.round(x.surge*100)}% more</b> gas than on a normal busy day`,`Your supplier delivers <b>${Math.round(x.alloc*100)} of every 100</b> contract gallons`,`Last-minute loads cost <b>${cents(x.sp)} a gallon more</b> on top of that`,`You can find enough of them for <b>${Math.round(x.spotA*100)}%</b> of what customers need`].map(t=>`<li>${t}</li>`).join("");
+ const next=x.lostNext<-50&&x.OI>0&&lose?` It includes ${about(x.lostNext)} you'd lose next year, when customers who ran out leave you.`:"";
+ showAnswer(v,name,x.net,normal(x.OI,x.net,v.pct)+next);
+ const cc=x.headroom<0?"bad":x.headroom<x.L*0.15?"warn":"good",sh=x.D>0?x.shortfall/x.D:0,gc=x.shortfall<1?"good":sh>0.05?"bad":"warn";
+ const Q=[profitQ(x.OI,x.net,v.pct),
  ["Can I pay my suppliers?",cc,x.headroom<0?`${about(x.headroom)} short`:`Yes, ${about(x.headroom)} to spare`,x.cashNeed<50?"You don't need extra cash for this one.":`You'd need ${about(x.cashNeed)} more than usual to buy gas before customers pay you. You have ${usd(x.L)} of credit.`],
  ["Can I keep customers full?",gc,x.shortfall<1?"Yes":`${gal(x.shortfall)} gallons short`,x.shortfall<1?(x.spare>=1?`You'd have ${gal(x.spare)} gallons left to serve customers other dealers can't.`:"You'd have just enough gas."):`You'd have gas for ${of100} of every 100 gallons they need. You'd miss about ${Math.max(1,Math.round(x.shortfall/TRUCK))} bobtail loads of 2,500 gallons.`]];
- const W={good:"Holding up",warn:"Too close",bad:"Trouble"};
- $("qs").innerHTML=Q.map(([q,c,b,t])=>`<section class="panel q ${c}"><h3>${q}</h3><span class="pill">${c==="warn"&&q.includes("profit")?"Takes a hit":W[c]}</span><b>${b}</b><p>${t}</p></section>`).join("");
+ showQs(Q);
 
  const FIX={
   price:["You promised prices you haven't protected",`${Math.round(x.exposure*100)} of every 100 gallons you sell have a fixed or capped price and nothing bought to cover them. If your cost jumps ${money(x.d)}, you eat it.`,"When you sell a fixed-price gallon, cover it with a pre-buy or a swap. Cover what customers will really use. If you cover too much, a warm winter leaves you holding high-priced gas."],
@@ -227,26 +290,26 @@ function calc(){
   storage:["You don't have many days of gas in your tanks",`Your storage holds about ${x.storageDays.toFixed(1)} busy-season days. Ten days earns full marks here.`,"Gas you already own is safe from a price jump. Look for storage to lease or share near you."],
   people:[x.k===2?"Only two people can make the supply call":"Only one person can make the supply call","If they're sick or on the road in the worst week, nobody is buying gas.","Write down your winter supply plan and who to call. Train one more person before the season starts."]};
  const weak=Object.entries(x.sc).sort((a,b)=>a[1]-b[1]).filter(([,s])=>s<0.7).slice(0,3);
- $("fixes").innerHTML=weak.length?weak.map(([k])=>`<li><h3>${FIX[k][0]}</h3><p>${FIX[k][1]}</p><p><strong>What to do:</strong> ${FIX[k][2]}</p></li>`).join(""):`<li><h3>Nothing broke in this winter</h3><p>Try a harder one. It's better to find your weak spot here than in January.</p></li>`;
+ const fixes=weak.map(([k])=>FIX[k]);
+ showFixes(fixes,`<li><h3>Nothing broke in this winter</h3><p>Try a harder one. It's better to find your weak spot here than in January.</p></li>`);
 
  const band=s=>s>=70?["good","Strong. You have room to take a hit."]:s>=40?["warn","Getting by. One or two weak spots could hurt you."]:["bad","Weak. A hard winter could do real damage."];
  $("score").textContent=x.score;$("needle").style.transform=`rotate(${x.score/100*180-90}deg)`;$("scoreTxt").textContent=band(x.score)[1]+" The score adds up five things you can control. Higher is better.";
  $("comps").innerHTML=[["price","Fixed prices are covered",`${Math.round(x.exposure*100)} of every 100 gallons are exposed`],["supply","Enough gas to serve customers",x.shortfall<1?"You can meet all the demand":`You can meet ${of100}% of the demand`],["cash","Room on your credit line",x.cashNeed>0?`Your credit is ${(x.L/x.cashNeed).toFixed(1)} times the extra cash you'd need`:"No extra cash needed"],["storage","Gas in your own tanks",`${x.storageDays.toFixed(1)} busy-season days`],["people","People who can make the call",x.k>=3?"3 or more":x.k===2?"2 people":"1 person"]]
   .map(([k,l,t])=>{const s=Math.round(x.sc[k]*100);return`<div class="comp ${band(s)[0]}"><span>${l}<small>${t}</small></span><div class="meter"><i style="width:${s}%"></i></div><span>${s}</span></div>`}).join("");
 
- const rows=[["Higher price on the gas you buy","Contract and last-minute gallons, at the higher wholesale price",x.replCost],["Extra for last-minute loads","What you pay on top to get gas in a hurry",x.spotPrem],["Your covered gallons pay you back","Pre-buys and swaps offset the jump",x.hedge],["Price increases you pass on","From customers without a fixed or capped price",x.passOn],["Sales you miss when you run out","Margin on gallons you couldn't deliver",x.lostNow],["Customers who leave next year","Margin you'd lose from customers who ran out",x.lostNext],["Customers you pick up","Margin from serving customers other dealers couldn't, now and next year",x.conquest]].filter(r=>Math.abs(r[2])>=0.5);
- const s=(n)=>`<span class="${n<0?"neg":"pos"}">${n>0?"+":""}${usd(n)}</span>`;
- $("tally").innerHTML=rows.map(r=>`<div><span>${r[0]}<small>${r[1]}</small></span>${s(r[2])}</div>`).join("")+`<div class="net"><span>Total</span>${s(x.net)}</div>`;
- $("jumpTxt").textContent=(Math.abs(x.net)<50?"About even":(lose?"Costs you about ":"Makes you about ")+about(x.net));
- $("copybox").value=["Winter Survival Test",$("head").textContent+".",$("sub").textContent,"",...Q.map(q=>`${q[0]} ${q[2]}. ${q[3]}`),"",`Winter strength score: ${x.score} out of 100`,"","What to fix first:",...(weak.length?weak.map(([k],i)=>`${i+1}. ${FIX[k][0]}. ${FIX[k][2]}`):["Nothing broke in this winter."]),"",(left?`Note: ${left} of ${own.length} inputs were still example numbers.\n`:"")+"This is a simplified, hypothetical test for discussion. It is not a forecast or financial advice.","Synergy Commodity, Jeff Thompson, jeff@synergycommodity.com, 785-217-7492"].join("\n");
+ showTally([["Higher price on the gas you buy","Contract and last-minute gallons, at the higher wholesale price",x.replCost],["Extra for last-minute loads","What you pay on top to get gas in a hurry",x.spotPrem],["Your covered gallons pay you back","Pre-buys and swaps offset the jump",x.hedge],["Price increases you pass on","From customers without a fixed or capped price",x.passOn],["Sales you miss when you run out","Margin on gallons you couldn't deliver",x.lostNow],["Customers who leave next year","Margin you'd lose from customers who ran out",x.lostNext],["Customers you pick up","Margin from serving customers other dealers couldn't, now and next year",x.conquest]],x.net);
+ copyText(Q,`Cold winter score: ${x.score} out of 100`,fixes,left);
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>loadScen(b.dataset.s)));
 own.forEach(i=>$(i).addEventListener("input",()=>{touched.add(i);calc()}));
 document.querySelectorAll(".big").forEach(e=>e.addEventListener("change",()=>{if(e.value.trim())e.value=gal(num(e.id))}));
 shockIds.forEach(i=>$(i).addEventListener("input",()=>{if(cur!=="custom"){cur="custom";press()}calc()}));
+Object.keys(warmDef).forEach(i=>$(i).addEventListener("input",calc));
+$("sides").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){loadScen(b.dataset.k);$("results").scrollIntoView()}});
+$("resetBtn").addEventListener("click",()=>{$("form").reset();touched.clear();for(const i in warmDef)$(i).value=warmDef[i];$("copybox").hidden=true;$("toast").textContent="";$("assumeBox").open=false;loadScen("y2014");scrollTo(0,0)});
 $("form").addEventListener("submit",e=>e.preventDefault());
 $("copyBtn").addEventListener("click",async()=>{const b=$("copybox");try{await navigator.clipboard.writeText(b.value);$("toast").textContent="Copied. Paste it anywhere."}catch{b.hidden=false;b.select();$("toast").textContent="Select the text and copy it."}});
-$("resetBtn").addEventListener("click",()=>{$("form").reset();touched.clear();$("copybox").hidden=true;$("toast").textContent="";$("assumeBox").open=false;loadScen("y2014");scrollTo(0,0)});
 loadScen("y2014");
 if("serviceWorker" in navigator&&location.protocol==="https:"||location.hostname==="localhost")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
