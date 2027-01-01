@@ -166,6 +166,7 @@ legend{font:600 21px var(--display);padding:0;margin-bottom:10px;color:var(--acc
 .btn{font:600 16px var(--body);min-height:44px;background:var(--accent);color:var(--on);border:0;padding:10px 18px;border-radius:8px;cursor:pointer}
 #copybox{width:100%;min-height:170px;font:14px/1.5 var(--body);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
 .fine{font-size:13px;color:var(--muted);max-width:95ch}
+.disclaimer{display:grid;gap:8px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
 @media (max-width:560px){.scorebox{grid-template-columns:minmax(0,1fr);justify-items:center}.comps{width:100%}}
 </style>
   <section class="panel"><h2>Your winters side by side</h2><p class="small" style="margin-top:4px">Change in a normal year's profit. Tap one to see it.</p><div class="sides" id="sides"></div><p id="sideTxt" style="margin-top:10px"></p></section>
@@ -185,7 +186,14 @@ legend{font:600 21px var(--display);padding:0;margin-bottom:10px;color:var(--acc
   <p class="fine">This is a simplified, hypothetical test for discussion. It is not a forecast or financial advice.</p>
   <p class="fine">Synergy believes good procurement is hard work. Synergy is registered with the Commodity Futures Trading Commission as a Commodity Trading Advisor, and is a member of the National Futures Association. Synergy may provide advice to its clients about using instruments such as futures contracts, swaps, and options on futures in a risk management context. These are known as “commodity interests”. The risk of loss in trading commodity interests can be substantial. Past performance is not necessarily indicative of future results. Any offer or solicitation to participate in services provided by Synergy may be made only by delivery of Synergy’s Disclosure Document.</p>
 </div>
-</div></div>
+</div>
+<footer class="disclaimer">
+  <p class="fine">For information only. Nothing in this app is an offer or solicitation to buy or sell any commodity or futures contract, and it is not individualized advice.</p>
+  <p class="fine">Futures involve substantial risk of loss. Past patterns do not guarantee future results.</p>
+  <p class="fine">The reports are strictly quantitative analysis of historical and current prices. Ranges shown are historical, not forecasts. Nothing in the app is a prediction.</p>
+  <p class="fine">Prices are for the dates shown. They are not official or third-party published prices.</p>
+</footer>
+</div>
 
 <script>
 {
